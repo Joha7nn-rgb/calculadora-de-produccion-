@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Balanceo de Líneas de Producción | Calculadora Industrial</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   BALANCEO DE LÍNEAS DE PRODUCCIÓN — HOJA DE ESTILOS
+   Paleta editorial: negro/blanco con un acento naranja, tipografía
+   grande y en mayúsculas para los títulos (inspirado en estética
+   de landing page minimalista tipo "lab.").
+   Tipografía: Poppins (títulos) + Inter (texto y datos).
+   ========================================================= */
+
+:root{
+  /* ---- Paleta ---- */
+  --blue-900:#111111;   /* negro editorial (antes azul oscuro) */
+  --blue-700:#262626;   /* gris muy oscuro */
+  --blue-500:#FF4B2E;   /* acento naranja (antes azul medio) */
+  --blue-100:#F1F1F1;   /* gris clarito para fondos suaves */
+  --blue-050:#FAFAFA;   /* casi blanco, fondo general */
+  --ink:#111111;
+  --ink-soft:#6B6B6B;
+  --white:#FFFFFF;
+  --success:#1E8E5A;
+  --warning:#C8720B;
+  --danger:#C0392B;
+  --border:#E4E4E4;
+  --celeste:#BFE9F5;
+  --celeste-deep:#7FD4EA;
+
+  /* ---- Tipografía ---- */
+  --font-display:'Poppins', sans-serif;
+  --font-body:'Inter', sans-serif;
+
+  /* ---- Sombras / radios ---- */
+  --shadow-sm: 0 1px 3px rgba(17,17,17,0.06);
+  --shadow-md: 0 6px 20px rgba(17,17,17,0.10);
+  --radius: 10px;
+  --radius-sm: 8px;
+}
+
+*{ box-sizing:border-box; }
+
+html,body{
+  margin:0; padding:0;
+  background: var(--blue-050);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size:15px;
+  -webkit-font-smoothing:antialiased;
+}
+
+h1,h2,h3{ font-family: var(--font-display); margin:0; }
+
+/* =================== GUÍA DE PASOS =================== */
+.steps-guide{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  flex-wrap:wrap;
+  padding:14px 20px;
+  background:var(--white);
+  border-bottom:1px solid var(--border);
+}
+.step-pill{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 14px;
+  border-radius:20px;
+  background:var(--blue-050);
+  color:var(--ink-soft);
+  font-size:13px;
+  font-weight:600;
+  transition:background .2s ease, color .2s ease;
+}
+.step-pill span{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:20px; height:20px;
+  border-radius:50%;
+  background:var(--border);
+  color:var(--ink-soft);
+  font-size:11px;
+  font-weight:700;
+}
+.step-pill.active{ background:var(--blue-100); color:var(--blue-900); }
+.step-pill.active span{ background:var(--blue-500); color:var(--white); }
+.step-pill.done{ background:#E8F6EE; color:var(--success); }
+.step-pill.done span{ background:var(--success); color:var(--white); }
+.step-sep{ color:var(--border); font-weight:700; }
+
+@media (max-width:700px){
+  .steps-guide{ padding:10px 12px; gap:4px; }
+  .step-pill{ padding:5px 9px; font-size:11.5px; }
+}
+
+/* =================== ENCABEZADO =================== */
+.app-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:20px;
+  padding:18px 28px;
+  background: var(--celeste);
+  color:var(--ink);
+  border-bottom: 3px solid var(--blue-500);
+  flex-wrap:wrap;
+  position:sticky;
+  top:0;
+  z-index:20;
+}
+.brand{ display:flex; align-items:center; gap:14px; }
+.brand-icon{
+  width:46px; height:46px; border-radius:50%;
+  background:var(--white);
+  border:2.5px solid var(--blue-500);
+  color:var(--blue-500);
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px;
+  flex-shrink:0;
+}
+.brand-text h1{
+  font-size:22px; font-weight:800; letter-spacing:-.3px;
+  text-transform:uppercase; color:var(--ink);
+}
+.brand-text p{ margin:2px 0 0; font-size:12px; opacity:.65; font-weight:500; text-transform:uppercase; letter-spacing:.4px; }
+
+.header-actions{ display:flex; gap:8px; flex-wrap:wrap; }
+
+/* =================== BOTONES =================== */
+.btn{
+  font-family: var(--font-body);
+  font-weight:600;
+  font-size:13.5px;
+  border:none;
+  border-radius:10px;
+  padding:10px 16px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  transition:transform .12s ease, box-shadow .12s ease, background .15s ease;
+  white-space:nowrap;
+}
+.btn .ic{ font-size:14px; }
+.btn:active{ transform:scale(.97); }
+
+.btn-primary{
+  background: var(--blue-500);
+  color:var(--white);
+  box-shadow: 0 3px 10px rgba(46,134,171,0.35);
+}
+.btn-primary:hover{ background:#2779a0; }
+
+.btn-secondary{
+  background: var(--blue-100);
+  color: var(--blue-700);
+}
+.btn-secondary:hover{ background:#dcebf6; }
+
+.btn-ghost{
+  background: var(--white);
+  color: var(--ink);
+  border:1.5px solid var(--ink);
+}
+.btn-ghost:hover{ background: var(--ink); color: var(--white); }
+
+.btn-block{ width:100%; justify-content:center; }
+.btn-icon-only{
+  padding:0; width:42px; height:42px;
+  border-radius:50%;
+  font-size:19px; line-height:1;
+  border:2.5px solid var(--blue-500);
+  background:var(--white);
+  color:var(--blue-500);
+  display:inline-flex; align-items:center; justify-content:center;
+}
+.btn-icon-only:hover{ background:var(--blue-500); color:var(--white); }
+.btn-icon-only .ic{ font-size:19px; }
+.btn-lg{ padding:14px 18px; font-size:15px; }
+
+/* =================== LAYOUT GENERAL =================== */
+.layout-single{
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 22px 28px 50px;
+  display:flex;
+  flex-direction:column;
+  gap:20px;
+}
+
+/* =================== TARJETAS =================== */
+.card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius: var(--radius);
+  padding:20px 22px;
+  box-shadow: var(--shadow-sm);
+}
+
+.card-title{
+  font-size:16px;
+  font-weight:700;
+  color:var(--blue-900);
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+}
+.tag{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:24px; height:24px;
+  border-radius:50%;
+  background:var(--blue-500);
+  color:var(--white);
+  font-size:12.5px;
+  font-weight:700;
+  flex-shrink:0;
+}
+
+/* =================== CAMPOS DE ENTRADA =================== */
+.field-row{
+  display:grid;
+  grid-template-columns:1fr 1fr 1fr;
+  gap:12px;
+  margin-bottom:14px;
+}
+.field label{
+  display:block;
+  font-size:12.5px;
+  font-weight:600;
+  color:var(--ink-soft);
+  margin-bottom:6px;
+}
+.field input, select{
+  width:100%;
+  padding:10px 12px;
+  border-radius:10px;
+  border:1.5px solid var(--border);
+  font-family: var(--font-body);
+  font-size:14px;
+  color:var(--ink);
+  background:var(--blue-050);
+  transition:border-color .15s ease, box-shadow .15s ease;
+}
+.field input:focus, select:focus{
+  outline:none;
+  border-color:var(--blue-500);
+  box-shadow:0 0 0 3px rgba(46,134,171,0.15);
+  background:var(--white);
+}
+
+.hint{ font-size:12.5px; color:var(--ink-soft); margin:8px 2px 0; line-height:1.5; }
+
+.error-msg{
+  font-size:13px;
+  color:var(--danger);
+  font-weight:600;
+  margin:10px 2px 0;
+  min-height:0;
+}
+
+/* =================== TABLAS =================== */
+.table-wrap{ overflow-x:auto; }
+.table-wrap-narrow{ max-width:260px; }
+
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13.5px;
+}
+.editable-table th, .data-table th{
+  text-align:left;
+  background:var(--blue-100);
+  color:var(--blue-900);
+  font-weight:700;
+  padding:9px 12px;
+  border-bottom:2px solid var(--border);
+}
+.editable-table td, .data-table td{
+  padding:8px 12px;
+  border-bottom:1px solid var(--border);
+  color:var(--ink);
+}
+.editable-table input{
+  width:100%;
+  padding:7px 9px;
+  border-radius:8px;
+  border:1.5px solid var(--border);
+  background:var(--blue-050);
+  font-size:13.5px;
+}
+.editable-table input:focus{
+  outline:none; border-color:var(--blue-500); background:var(--white);
+}
+.activity-badge{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:26px;height:26px;
+  border-radius:50%;
+  background:var(--blue-700);
+  color:var(--white);
+  font-weight:700;
+  font-size:12.5px;
+}
+
+/* =================== PRECEDENCIA =================== */
+.precedence-builder{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-bottom:14px;
+  flex-wrap:wrap;
+}
+.precedence-builder select{ flex:1; min-width:110px; }
+.arrow-symbol{ font-size:18px; color:var(--blue-500); font-weight:700; }
+
+.relation-list{
+  list-style:none;
+  margin:0; padding:0;
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.relation-list li{
+  background:var(--blue-100);
+  color:var(--blue-900);
+  border-radius:20px;
+  padding:6px 8px 6px 14px;
+  font-size:13px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.relation-list button{
+  border:none;
+  background:rgba(192,57,43,0.12);
+  color:var(--danger);
+  width:20px; height:20px;
+  border-radius:50%;
+  cursor:pointer;
+  font-size:12px;
+  line-height:1;
+  display:flex; align-items:center; justify-content:center;
+}
+.relation-list .empty-hint{
+  color:var(--ink-soft); font-size:13px; font-weight:400; background:none; padding:0;
+}
+
+/* =================== ESTADO VACÍO =================== */
+.empty-state{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  color:var(--ink-soft);
+  background:var(--white);
+  border:1.5px dashed var(--border);
+  border-radius: var(--radius);
+  padding:26px 30px;
+}
+.empty-state[hidden]{ display:none; }
+.empty-state h3{ color:var(--blue-900); font-size:16px; margin-bottom:6px; }
+.empty-state p{ max-width:480px; line-height:1.5; font-size:13.5px; }
+
+/* =================== RESUMEN =================== */
+.summary-grid{
+  display:grid;
+  grid-template-columns:repeat(4, 1fr);
+  gap:14px;
+  margin-bottom:18px;
+}
+.summary-card{
+  background:var(--white);
+  border:1px solid var(--border);
+  border-radius: var(--radius);
+  padding:16px 18px;
+  box-shadow: var(--shadow-sm);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.summary-label{ font-size:12px; font-weight:600; color:var(--ink-soft); text-transform:uppercase; letter-spacing:.4px; }
+.summary-value{ font-family:var(--font-display); font-size:22px; font-weight:700; color:var(--blue-900); }
+.summary-card-accent{
+  background: linear-gradient(135deg, var(--blue-700), var(--blue-500));
+}
+.summary-card-accent .summary-label{ color:rgba(255,255,255,0.85); }
+.summary-card-accent .summary-value{ color:var(--white); }
+
+.btn-sm{ padding:7px 12px; font-size:12.5px; }
+
+/* =================== GRAFO =================== */
+.graph-wrap{
+  width:100%;
+  overflow-x:auto;
+  background: var(--blue-050);
+  border-radius: var(--radius-sm);
+  border:1px solid var(--border);
+  padding:10px;
+}
+.graph-wrap svg{ display:block; margin:0 auto; }
+
+.node-circle{ fill:var(--white); stroke:var(--blue-700); stroke-width:2.5; }
+.node-text-name{ font-family:var(--font-display); font-weight:700; fill:var(--blue-900); }
+.node-text-time{ font-family:var(--font-body); font-weight:500; fill:var(--ink-soft); font-size:11px; }
+.edge-path{ fill:none; stroke:var(--blue-500); stroke-width:2; }
+
+/* =================== DIAGRAMA INTERACTIVO (drag & drop) =================== */
+.diagram-toolbar{
+  display:flex;
+  gap:8px;
+  margin-bottom:12px;
+  flex-wrap:wrap;
+}
+
+.chip-palette{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  min-height:44px;
+  padding:10px;
+  margin-bottom:12px;
+  background:var(--blue-050);
+  border:1.5px dashed var(--border);
+  border-radius:var(--radius-sm);
+}
+.chip-palette:empty::before{
+  content:'Todas las actividades ya están en el lienzo.';
+  color:var(--ink-soft);
+  font-size:12.5px;
+  font-style:italic;
+}
+.node-chip{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  background:var(--white);
+  border:1.5px solid var(--blue-500);
+  color:var(--blue-900);
+  border-radius:20px;
+  padding:6px 14px 6px 8px;
+  font-weight:700;
+  font-size:13px;
+  cursor:grab;
+  user-select:none;
+  box-shadow:var(--shadow-sm);
+  touch-action:none;
+}
+.node-chip:active{ cursor:grabbing; }
+.node-chip .chip-letter{
+  width:22px; height:22px;
+  border-radius:50%;
+  background:var(--blue-700);
+  color:var(--white);
+  display:flex; align-items:center; justify-content:center;
+  font-size:11.5px;
+}
+.node-chip .chip-time{ color:var(--ink-soft); font-weight:500; font-size:11.5px; }
+
+.diagram-canvas{
+  position:relative;
+  width:100%;
+  height:480px;
+  background:
+    linear-gradient(var(--border) 1px, transparent 1px) 0 0/24px 24px,
+    linear-gradient(90deg, var(--border) 1px, transparent 1px) 0 0/24px 24px,
+    var(--blue-050);
+  background-color:var(--blue-050);
+  border:1px solid var(--border);
+  border-radius:var(--radius-sm);
+  overflow:hidden;
+  touch-action:none;
+}
+.diagram-canvas-lg{ height:560px; }
+.diagram-arrows-svg{
+  position:absolute;
+  top:0; left:0;
+  width:100%; height:100%;
+  pointer-events:none;
+}
+.diagram-node{
+  position:absolute;
+  width:64px; height:64px;
+  margin-left:-32px; margin-top:-32px;
+  border-radius:50%;
+  background:var(--white);
+  border:2.5px solid var(--blue-700);
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  cursor:grab;
+  user-select:none;
+  box-shadow:var(--shadow-sm);
+  touch-action:none;
+  z-index:2;
+}
+.diagram-node:active{ cursor:grabbing; box-shadow:var(--shadow-md); }
+.diagram-node .dn-letter{ font-family:var(--font-display); font-weight:700; font-size:15px; color:var(--blue-900); }
+.diagram-node .dn-time{ font-size:10.5px; color:var(--ink-soft); }
+.diagram-node .dn-remove{
+  position:absolute;
+  top:-6px; right:-6px;
+  width:18px; height:18px;
+  border-radius:50%;
+  background:var(--danger);
+  color:var(--white);
+  border:none;
+  font-size:11px;
+  line-height:1;
+  cursor:pointer;
+  display:flex; align-items:center; justify-content:center;
+}
+
+@media (max-width:700px){
+  .diagram-canvas{ height:320px; }
+}
+
+/* =================== PROCEDIMIENTO =================== */
+.procedure .step{
+  padding:14px 0;
+  border-bottom:1px dashed var(--border);
+}
+.procedure .step:last-child{ border-bottom:none; }
+.procedure .step h4{
+  font-family:var(--font-display);
+  font-size:14.5px;
+  color:var(--blue-700);
+  margin:0 0 6px;
+}
+.procedure .step .formula{
+  font-family:'Inter', monospace;
+  background:var(--blue-100);
+  border-radius:8px;
+  padding:8px 12px;
+  display:inline-block;
+  margin:4px 0;
+  font-size:13.5px;
+  color:var(--blue-900);
+}
+.procedure .step p{ margin:4px 0; line-height:1.6; font-size:13.5px; color:var(--ink); }
+.procedure .station-block{
+  background:var(--blue-050);
+  border-left:3px solid var(--blue-500);
+  border-radius:0 8px 8px 0;
+  padding:8px 12px;
+  margin:6px 0;
+  font-size:13px;
+}
+
+/* =================== PIE DE PÁGINA =================== */
+.app-footer{
+  text-align:center;
+  font-size:12px;
+  color:var(--ink-soft);
+  padding:18px;
+}
+
+/* =================== IMPRESIÓN =================== */
+.print-header{ display:none; }
+
+@media print{
+  @page{ size: landscape; margin: 10mm; }
+  body{ background:var(--white); font-size:12px; }
+  .no-print{ display:none !important; }
+  .layout-single{ padding:0; max-width:none; }
+  .app-header{ display:none; }
+  .print-header{ display:block; margin-bottom:14px; }
+  .print-header h2{ color:var(--blue-900); font-size:19px; }
+  .card{ box-shadow:none; border:1px solid #ccc; break-inside:avoid; padding:14px 16px; margin-bottom:12px; }
+  .summary-grid{ grid-template-columns:repeat(4, 1fr); }
+  .graph-wrap svg{ max-width:100%; height:auto; }
+  .app-footer{ display:none; }
+}
+
+/* =================== RESPONSIVO =================== */
+@media (max-width: 980px){
+  .summary-grid{ grid-template-columns:repeat(2,1fr); }
+  .field-row{ grid-template-columns:1fr; }
+  .header-actions{ width:100%; }
+  .diagram-canvas, .diagram-canvas-lg{ height:400px; }
+}
+
+@media (max-width: 560px){
+  .summary-grid{ grid-template-columns:1fr; }
+  .app-header{ padding:14px 16px; }
+  .layout-single{ padding:14px 16px 30px; }
+  .diagram-canvas, .diagram-canvas-lg{ height:340px; }
+}
+
+</style>
+</head>
+<body>
+
+  <!-- ============ ENCABEZADO ============ -->
+  <header class="app-header">
+    <div class="brand">
+      <span class="brand-icon">⚙</span>
+      <div class="brand-text">
+        <h1>Balanceo de Líneas de Producción</h1>
+        <p>Calculadora automática — Ingeniería Industrial</p>
+      </div>
+    </div>
+    <div class="header-actions no-print">
+      <button id="btnNuevo" class="btn btn-ghost btn-icon-only" title="Nuevo ejercicio (borra todo y empieza de cero)">
+        <span class="ic">＋</span>
+      </button>
+      <button id="btnExportPdf" class="btn btn-ghost" title="Descargar los resultados como PDF">
+        <span class="ic">⇩</span> Exportar PDF
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ GUÍA DE PASOS ============ -->
+  <div class="steps-guide no-print">
+    <div class="step-pill" id="pill1"><span>1</span> Datos generales</div>
+    <div class="step-sep">→</div>
+    <div class="step-pill" id="pill2"><span>2</span> Actividades</div>
+    <div class="step-sep">→</div>
+    <div class="step-pill" id="pill3"><span>3</span> Diagrama</div>
+    <div class="step-sep">→</div>
+    <div class="step-pill" id="pill4"><span>4</span> Calcular</div>
+  </div>
+
+  <!-- ============ CONTENIDO PRINCIPAL (flujo único, de ancho completo) ============ -->
+  <main class="layout-single">
+
+    <div class="card no-print">
+      <h2 class="card-title"><span class="tag">1</span> Datos generales</h2>
+      <p class="hint">Ingresa la producción requerida y cuántas actividades (tareas) tiene tu proceso.</p>
+      <div class="field-row field-row-3">
+        <div class="field">
+          <label for="inpUnidades">Unidades a producir</label>
+          <input type="number" id="inpUnidades" min="1" step="1" placeholder="Ej. 545">
+        </div>
+        <div class="field">
+          <label for="inpHoras">Horas de turno</label>
+          <input type="number" id="inpHoras" min="0" step="0.01" placeholder="Ej. 12">
+        </div>
+        <div class="field">
+          <label for="inpActividades">N.º de actividades</label>
+          <input type="number" id="inpActividades" min="1" step="1" placeholder="Ej. 9">
+        </div>
+      </div>
+      <button id="btnGenerarTabla" class="btn btn-primary">
+        Generar tabla de actividades →
+      </button>
+      <p class="hint" id="tcPreview"></p>
+    </div>
+
+    <div class="card no-print" id="cardActividades" hidden>
+      <h2 class="card-title"><span class="tag">2</span> Actividades y precedencias</h2>
+      <p class="hint">Escribe el tiempo de cada actividad (segundos) y, en la última columna, qué actividad(es) deben terminar ANTES que ella. Sepáralas con coma (ej. "D, E"). Si no tiene ninguna precedente, déjalo vacío o pon "-".</p>
+      <div class="table-wrap">
+        <table class="editable-table" id="tablaActividades">
+          <thead>
+            <tr><th>Tarea</th><th>Tiempo de realización (s)</th><th>Tareas precedentes</th></tr>
+          </thead>
+          <tbody><!-- generado por JS --></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card no-print" id="cardDiagrama" hidden>
+      <h2 class="card-title"><span class="tag">3</span> Diagrama</h2>
+      <p class="hint">Arrastra cada actividad desde las fichas hacia el lienzo para armar el diagrama tú mismo. Puedes moverlas libremente una vez colocadas; las flechas se dibujan solas según las precedencias que indicaste.</p>
+
+      <div class="diagram-toolbar">
+        <button id="btnAutoAcomodar" type="button" class="btn btn-secondary btn-sm">⚡ Auto-acomodar</button>
+        <button id="btnReiniciarDiagrama" type="button" class="btn btn-secondary btn-sm">⟲ Reiniciar diagrama</button>
+      </div>
+
+      <div class="chip-palette" id="chipPalette"><!-- fichas arrastrables generadas por JS --></div>
+
+      <div class="diagram-canvas diagram-canvas-lg" id="diagramCanvas">
+        <svg id="diagramArrows" class="diagram-arrows-svg"></svg>
+        <!-- nodos posicionados (divs) generados por JS -->
+      </div>
+    </div>
+
+    <div class="card no-print" id="cardCalcular" hidden>
+      <button id="btnCalcular" class="btn btn-primary btn-block btn-lg">
+        ✓ Calcular balanceo de línea
+      </button>
+      <p class="error-msg" id="errorMsg"></p>
+    </div>
+
+    <!-- ---------- RESULTADOS ---------- -->
+    <div class="empty-state" id="emptyState" hidden></div>
+
+    <div id="resultsContent" hidden>
+
+      <div id="printHeader" class="print-header">
+        <h2>Balanceo de Línea de Producción — Resultados</h2>
+      </div>
+
+      <!-- Tarjetas resumen -->
+      <div class="summary-grid">
+        <div class="summary-card">
+          <span class="summary-label">Tiempo de ciclo (tc)</span>
+          <span class="summary-value" id="resTC">—</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Suma de tiempos</span>
+          <span class="summary-value" id="resSuma">—</span>
+        </div>
+        <div class="summary-card">
+          <span class="summary-label">Nº mínimo de estaciones</span>
+          <span class="summary-value" id="resEstaciones">—</span>
+        </div>
+        <div class="summary-card summary-card-accent">
+          <span class="summary-label">Eficiencia de la línea</span>
+          <span class="summary-value" id="resEficiencia">—</span>
+        </div>
+      </div>
+
+      <!-- Estaciones de trabajo -->
+      <div class="card">
+        <h2 class="card-title">Estaciones de trabajo</h2>
+        <div class="table-wrap">
+          <table class="data-table" id="tablaEstaciones">
+            <thead><tr><th>Estación</th><th>Actividades</th><th>Tiempo usado (s)</th><th>Holgura (s)</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Tabla E - T -->
+      <div class="card">
+        <h2 class="card-title">Tabla de holguras</h2>
+        <div class="table-wrap table-wrap-narrow">
+          <table class="data-table" id="tablaET">
+            <thead><tr><th>E</th><th>T</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Grafo de precedencias -->
+      <div class="card">
+        <h2 class="card-title">Diagrama</h2>
+        <div class="graph-wrap" id="graphWrap">
+          <!-- SVG generado por JS -->
+        </div>
+      </div>
+
+      <!-- Procedimiento paso a paso -->
+      <div class="card">
+        <h2 class="card-title">Procedimiento paso a paso</h2>
+        <div class="procedure" id="procedureContent"></div>
+      </div>
+
+    </div>
+
+  </main>
+
+  <footer class="app-footer no-print">
+    Herramienta de apoyo académico para cursos de Ingeniería Industrial · Balanceo de Líneas de Producción
+  </footer>
+
+  <script>
+/* =========================================================================
+   BALANCEO DE LÍNEAS DE PRODUCCIÓN — LÓGICA PRINCIPAL
+   JavaScript puro (sin frameworks ni librerías externas).
+   Estructura del archivo:
+     1. Estado global de la aplicación
+     2. Utilidades (nombres de actividad, formato de números)
+     3. Generación de la tabla de actividades
+     4. Constructor de relaciones de precedencia
+     5. Validación de datos
+     6. Motor de cálculo (tc, suma, estaciones mínimas, eficiencia)
+     7. Algoritmo de balanceo (regla del candidato con mayor tiempo)
+     8. Render de resultados (tarjetas, tablas, grafo, procedimiento)
+     9. Exportación (imprimir / PDF / imagen)
+     10. Botones generales (nuevo, limpiar) y enlace de eventos
+   ========================================================================= */
+
+/* ----------------------------- 1. ESTADO ----------------------------- */
+const state = {
+  units: null,
+  hours: null,
+  numActivities: 0,
+  activities: [],   // [{ id:'A', time: 12, predText: 'D, E' }]
+  relations: [],    // derivado de predText: [{ from:'A', to:'B' }]
+  diagramPositions: {}, // { A: {xFrac, yFrac}, ... } posiciones manuales en el lienzo (0..1)
+  dragState: null,  // seguimiento del nodo que se está arrastrando en el lienzo
+};
+
+/* ----------------------------- 2. UTILIDADES ----------------------------- */
+
+// Convierte un índice (0,1,2,...) en un nombre de actividad tipo A, B, ... Z, AA, AB...
+function letterName(index){
+  let n = index, name = '';
+  do{
+    name = String.fromCharCode(65 + (n % 26)) + name;
+    n = Math.floor(n / 26) - 1;
+  } while(n >= 0);
+  return name;
+}
+
+// Formatea números con hasta 2 decimales, sin ceros innecesarios.
+function fmt(num){
+  if (num === null || num === undefined || isNaN(num)) return '—';
+  const rounded = Math.round(num * 10) / 10;
+  return rounded.toString();
+}
+
+// Formatea redondeando a número entero (sin decimales), usado en la tabla de holguras.
+function fmtInt(num){
+  if (num === null || num === undefined || isNaN(num)) return '—';
+  return Math.round(num).toString();
+}
+
+// Ordinal en español para narrar cada estación ("1ra", "2da", "3ra", "4ta"...).
+function ordinalES(n){
+  const especiales = ['1ra','2da','3ra','4ta','5ta','6ta','7ma','8va','9na','10ma'];
+  return especiales[n - 1] || `${n}.ª`;
+}
+
+function byId(id){ return document.getElementById(id); }
+
+// Actualiza la guía de pasos (pastillas de arriba) según el progreso del usuario.
+function actualizarGuiaPasos(pasoActivo){
+  const pasos = [1, 2, 3, 4];
+  pasos.forEach(n => {
+    const pill = byId(`pill${n}`);
+    if (!pill) return;
+    pill.classList.remove('active', 'done');
+    if (n < pasoActivo) pill.classList.add('done');
+    else if (n === pasoActivo) pill.classList.add('active');
+  });
+}
+
+/* ----------------------------- 3. TABLA DE ACTIVIDADES ----------------------------- */
+
+function generarTablaActividades(){
+  const unidades = parseFloat(byId('inpUnidades').value);
+  const horas = parseFloat(byId('inpHoras').value);
+  const numAct = parseInt(byId('inpActividades').value, 10);
+
+  const errBox = byId('errorMsg');
+  errBox.textContent = '';
+
+  if (!unidades || unidades <= 0){
+    alert('Ingresa una cantidad de unidades válida (mayor que 0).');
+    return;
+  }
+  if (!horas || horas <= 0){
+    alert('Ingresa las horas de trabajo (mayor que 0).');
+    return;
+  }
+  if (!numAct || numAct <= 0){
+    alert('Ingresa un número de actividades válido (mayor que 0).');
+    return;
+  }
+
+  state.units = unidades;
+  state.hours = horas;
+  state.numActivities = numAct;
+
+  // Genera actividades manteniendo tiempos/precedentes ya ingresados si el usuario solo ajusta la cantidad.
+  const prevData = {};
+  state.activities.forEach(a => prevData[a.id] = { time: a.time, predText: a.predText });
+
+  state.activities = [];
+  for (let i = 0; i < numAct; i++){
+    const id = letterName(i);
+    const prev = prevData[id] || {};
+    state.activities.push({ id, time: prev.time ?? '', predText: prev.predText ?? '' });
+  }
+
+  // Limpia posiciones del diagrama que ya no correspondan a actividades existentes.
+  const validIds = new Set(state.activities.map(a => a.id));
+  Object.keys(state.diagramPositions).forEach(id => {
+    if (!validIds.has(id)) delete state.diagramPositions[id];
+  });
+
+  sincronizarRelacionesDesdeTabla();
+  renderTablaActividades();
+  renderDiagramaInteractivo();
+
+  byId('cardActividades').hidden = false;
+  byId('cardDiagrama').hidden = false;
+  byId('cardCalcular').hidden = false;
+  actualizarGuiaPasos(2);
+
+  // Vista previa del tiempo de ciclo mientras el usuario completa el resto.
+  const tc = (horas * 60 * 60) / unidades;
+  byId('tcPreview').textContent = `Tiempo de ciclo estimado: tc = (${horas} × 60 × 60) / ${unidades} = ${fmt(tc)} segundos por unidad.`;
+}
+
+function renderTablaActividades(){
+  const tbody = document.querySelector('#tablaActividades tbody');
+  tbody.innerHTML = '';
+  state.activities.forEach((act) => {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="activity-badge">${act.id}</span></td>
+      <td><input type="number" min="0" step="0.01" data-id="${act.id}" class="inp-tiempo-actividad" value="${act.time}" placeholder="segundos"></td>
+      <td><input type="text" data-id="${act.id}" class="inp-pred-actividad" value="${act.predText}" placeholder="Ej. ${act.id === 'A' ? '- (sin precedentes)' : 'A, B'}"></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  tbody.querySelectorAll('.inp-tiempo-actividad').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const id = e.target.dataset.id;
+      const act = state.activities.find(a => a.id === id);
+      act.time = e.target.value === '' ? '' : parseFloat(e.target.value);
+    });
+  });
+
+  tbody.querySelectorAll('.inp-pred-actividad').forEach(input => {
+    input.addEventListener('input', (e) => {
+      const id = e.target.dataset.id;
+      const act = state.activities.find(a => a.id === id);
+      act.predText = e.target.value;
+      sincronizarRelacionesDesdeTabla();
+      renderDiagramaInteractivo();
+    });
+  });
+}
+
+/* ----------------------------- 4. DIAGRAMA INTERACTIVO (arrastrar y soltar) ----------------------------- */
+
+// Convierte el texto de "Tareas precedentes" (ej. "D, E" o "D y E" o "-") en un arreglo de IDs.
+// Es tolerante a como la gente escribe naturalmente: comas, punto y coma, la palabra "y",
+// espacios de más, minúsculas, o palabras como "ninguno"/"n/a" que significan "sin precedente".
+function parsearPredecesores(texto){
+  if (!texto) return [];
+  const ignorar = new Set(['-', '—', 'Y', 'NINGUNA', 'NINGUNO', 'NINGUN', 'NA', 'N/A', 'SIN']);
+  return texto
+    .split(/[,;\s]+/)
+    .map(s => s.trim().toUpperCase())
+    .filter(s => s && !ignorar.has(s));
+}
+
+// Reconstruye state.relations a partir de la columna "Tareas precedentes" de cada actividad.
+function sincronizarRelacionesDesdeTabla(){
+  const relaciones = [];
+  state.activities.forEach(act => {
+    parsearPredecesores(act.predText).forEach(predId => {
+      relaciones.push({ from: predId, to: act.id });
+    });
+  });
+  state.relations = relaciones;
+}
+
+// Devuelve { x, y } en píxeles reales dentro del lienzo a partir de fracciones (0..1).
+function fracAPixeles(frac, rect){
+  return { x: frac.xFrac * rect.width, y: frac.yFrac * rect.height };
+}
+
+function renderDiagramaInteractivo(){
+  const palette = byId('chipPalette');
+  const canvas = byId('diagramCanvas');
+  if (!palette || !canvas) return;
+
+  // Limpia palette y nodos previos (conserva el <svg> de flechas).
+  palette.innerHTML = '';
+  canvas.querySelectorAll('.diagram-node').forEach(n => n.remove());
+
+  state.activities.forEach(act => {
+    const colocado = !!state.diagramPositions[act.id];
+    if (!colocado){
+      const chip = document.createElement('div');
+      chip.className = 'node-chip';
+      chip.dataset.id = act.id;
+      chip.innerHTML = `<span class="chip-letter">${act.id}</span><span class="chip-time">${act.time !== '' ? fmt(act.time) + 's' : ''}</span>`;
+      chip.addEventListener('pointerdown', (e) => iniciarArrastreDesdePaleta(e, act, chip));
+      palette.appendChild(chip);
+    } else {
+      crearNodoEnLienzo(act, canvas);
+    }
+  });
+
+  dibujarFlechasDiagrama();
+}
+
+// Arrastre de una ficha de la paleta hacia el lienzo, usando Pointer Events
+// (funciona igual con mouse y con el dedo, a diferencia del drag&drop nativo de HTML5).
+function iniciarArrastreDesdePaleta(e, act, chipOriginal){
+  e.preventDefault();
+  const ghost = chipOriginal.cloneNode(true);
+  ghost.style.position = 'fixed';
+  ghost.style.zIndex = 999;
+  ghost.style.pointerEvents = 'none';
+  ghost.style.opacity = '0.85';
+  ghost.style.width = `${chipOriginal.offsetWidth}px`;
+  document.body.appendChild(ghost);
+
+  const mover = (x, y) => {
+    ghost.style.left = `${x - chipOriginal.offsetWidth / 2}px`;
+    ghost.style.top = `${y - chipOriginal.offsetHeight / 2}px`;
+  };
+  mover(e.clientX, e.clientY);
+
+  const canvas = byId('diagramCanvas');
+
+  const onMove = (ev) => {
+    mover(ev.clientX, ev.clientY);
+  };
+  const onUp = (ev) => {
+    document.removeEventListener('pointermove', onMove);
+    document.removeEventListener('pointerup', onUp);
+    ghost.remove();
+
+    const rect = canvas.getBoundingClientRect();
+    const dentroDelLienzo = ev.clientX >= rect.left && ev.clientX <= rect.right &&
+                             ev.clientY >= rect.top && ev.clientY <= rect.bottom;
+    if (dentroDelLienzo){
+      let xFrac = (ev.clientX - rect.left) / rect.width;
+      let yFrac = (ev.clientY - rect.top) / rect.height;
+      xFrac = Math.min(0.96, Math.max(0.04, xFrac));
+      yFrac = Math.min(0.92, Math.max(0.08, yFrac));
+      state.diagramPositions[act.id] = { xFrac, yFrac };
+      renderDiagramaInteractivo();
+      actualizarGuiaPasos(3);
+    }
+  };
+  document.addEventListener('pointermove', onMove);
+  document.addEventListener('pointerup', onUp);
+}
+
+function crearNodoEnLienzo(act, canvas){
+  const rect = canvas.getBoundingClientRect();
+  const frac = state.diagramPositions[act.id];
+  const { x, y } = fracAPixeles(frac, rect);
+
+  const node = document.createElement('div');
+  node.className = 'diagram-node';
+  node.dataset.id = act.id;
+  node.style.left = `${x}px`;
+  node.style.top = `${y}px`;
+  node.innerHTML = `
+    <button type="button" class="dn-remove" title="Quitar del lienzo">✕</button>
+    <span class="dn-letter">${act.id}</span>
+    <span class="dn-time">${act.time !== '' ? fmt(act.time) + 's' : '—'}</span>
+  `;
+
+  // Arrastrar para reposicionar el nodo ya colocado (funciona con mouse y con dedo).
+  node.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('.dn-remove')) return;
+    node.setPointerCapture(e.pointerId);
+    state.dragState = { id: act.id, nodeEl: node };
+    node.style.zIndex = 5;
+  });
+  node.addEventListener('pointermove', (e) => {
+    if (!state.dragState || state.dragState.id !== act.id) return;
+    const canvasRect = canvas.getBoundingClientRect();
+    let xFrac = (e.clientX - canvasRect.left) / canvasRect.width;
+    let yFrac = (e.clientY - canvasRect.top) / canvasRect.height;
+    xFrac = Math.min(0.96, Math.max(0.04, xFrac));
+    yFrac = Math.min(0.92, Math.max(0.08, yFrac));
+    state.diagramPositions[act.id] = { xFrac, yFrac };
+    node.style.left = `${xFrac * canvasRect.width}px`;
+    node.style.top = `${yFrac * canvasRect.height}px`;
+    dibujarFlechasDiagrama();
+  });
+  const soltar = (e) => {
+    if (state.dragState && state.dragState.id === act.id){
+      node.style.zIndex = 2;
+      state.dragState = null;
+    }
+  };
+  node.addEventListener('pointerup', soltar);
+  node.addEventListener('pointercancel', soltar);
+
+  node.querySelector('.dn-remove').addEventListener('click', () => {
+    delete state.diagramPositions[act.id];
+    renderDiagramaInteractivo();
+  });
+
+  canvas.appendChild(node);
+}
+
+function dibujarFlechasDiagrama(){
+  const canvas = byId('diagramCanvas');
+  const svg = byId('diagramArrows');
+  if (!canvas || !svg) return;
+  const rect = canvas.getBoundingClientRect();
+  const radio = 32;
+
+  let defs = `<defs><marker id="arrowHeadDiag" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+    <path d="M0,0 L0,6 L7,3 z" fill="#2E86AB"></path></marker></defs>`;
+  let paths = '';
+
+  state.relations.forEach(r => {
+    const p1 = state.diagramPositions[r.from];
+    const p2 = state.diagramPositions[r.to];
+    if (!p1 || !p2) return; // solo dibuja flechas entre nodos ya colocados en el lienzo
+    const a = fracAPixeles(p1, rect);
+    const b = fracAPixeles(p2, rect);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const dist = Math.sqrt(dx * dx + dy * dy) || 1;
+    const ux = dx / dist, uy = dy / dist;
+    const x1 = a.x + ux * radio, y1 = a.y + uy * radio;
+    const x2 = b.x - ux * (radio + 6), y2 = b.y - uy * (radio + 6);
+    paths += `<path class="edge-path" marker-end="url(#arrowHeadDiag)" d="M ${x1} ${y1} L ${x2} ${y2}" />`;
+  });
+
+  svg.innerHTML = defs + paths;
+}
+
+// Ordenamiento topológico + niveles, usado tanto para validar ciclos como para el auto-acomodo.
+function ordenTopologico(){
+  const pred = mapaPredecesores();
+  const inDegree = {};
+  const successors = {};
+  state.activities.forEach(a => { inDegree[a.id] = pred[a.id].length; successors[a.id] = []; });
+  state.relations.forEach(r => { if (successors[r.from]) successors[r.from].push(r.to); });
+
+  let queue = state.activities.filter(a => inDegree[a.id] === 0).map(a => a.id);
+  const order = [];
+  const level = {};
+  queue.forEach(id => level[id] = 0);
+
+  while (queue.length){
+    const current = queue.shift();
+    order.push(current);
+    (successors[current] || []).forEach(next => {
+      inDegree[next]--;
+      level[next] = Math.max(level[next] ?? 0, level[current] + 1);
+      if (inDegree[next] === 0) queue.push(next);
+    });
+  }
+  return { order, level, error: null };
+}
+
+// Acomoda automáticamente todas las actividades en el lienzo, por niveles de precedencia.
+function autoAcomodarDiagrama(){
+  if (state.activities.length === 0) return;
+  const { level } = ordenTopologico();
+  const niveles = {};
+  state.activities.forEach(a => {
+    const lv = level[a.id] ?? 0;
+    if (!niveles[lv]) niveles[lv] = [];
+    niveles[lv].push(a.id);
+  });
+  const numNiveles = Object.keys(niveles).length;
+
+  Object.keys(niveles).sort((a, b) => a - b).forEach((lv) => {
+    const ids = niveles[lv];
+    const xFrac = numNiveles > 1 ? 0.1 + (lv / (numNiveles - 1)) * 0.8 : 0.5;
+    ids.forEach((id, i) => {
+      const yFrac = ids.length > 1 ? 0.15 + (i / (ids.length - 1)) * 0.7 : 0.5;
+      state.diagramPositions[id] = { xFrac, yFrac };
+    });
+  });
+
+  renderDiagramaInteractivo();
+  actualizarGuiaPasos(3);
+}
+
+function reiniciarDiagrama(){
+  state.diagramPositions = {};
+  renderDiagramaInteractivo();
+}
+
+/* ----------------------------- 5. VALIDACIÓN ----------------------------- */
+
+function validarDatos(){
+  if (!state.units || !state.hours || state.activities.length === 0){
+    return 'Completa los datos generales y genera la tabla de actividades antes de calcular.';
+  }
+  for (const act of state.activities){
+    if (act.time === '' || act.time === null || isNaN(act.time)){
+      return `Falta el tiempo de la actividad ${act.id}.`;
+    }
+    if (act.time < 0){
+      return `El tiempo de la actividad ${act.id} no puede ser negativo.`;
+    }
+    if (act.time === 0){
+      return `El tiempo de la actividad ${act.id} debe ser mayor que 0.`;
+    }
+  }
+
+  // Verifica que las "tareas precedentes" escritas correspondan a actividades reales.
+  const idsValidos = new Set(state.activities.map(a => a.id));
+  for (const act of state.activities){
+    for (const predId of parsearPredecesores(act.predText)){
+      if (predId === act.id){
+        return `La actividad ${act.id} no puede tener a sí misma como precedente.`;
+      }
+      if (!idsValidos.has(predId)){
+        return `En la actividad ${act.id}, "${predId}" no es una actividad válida de la tabla.`;
+      }
+    }
+  }
+
+  // Verifica ciclos en las relaciones de precedencia (grafo debe ser acíclico).
+  const { order, error } = ordenTopologico();
+  if (error) return error;
+  if (order.length !== state.activities.length){
+    return 'Las relaciones de precedencia contienen un ciclo o son inconsistentes. Revísalas.';
+  }
+  return null; // sin errores
+}
+
+/* ----------------------------- 6 y 7. CÁLCULO Y BALANCEO ----------------------------- */
+
+// Construye el mapa de predecesores { id: [predecesores...] }
+function mapaPredecesores(){
+  const map = {};
+  state.activities.forEach(a => map[a.id] = []);
+  state.relations.forEach(r => {
+    if (map[r.to]) map[r.to].push(r.from);
+  });
+  return map;
+}
+
+// Ejecuta todo el cálculo cuando el usuario presiona "Calcular".
+function calcular(){
+  const errBox = byId('errorMsg');
+  const error = validarDatos();
+  if (error){
+    errBox.textContent = error;
+    // Oculta resultados de un cálculo anterior para no confundir con datos desactualizados.
+    byId('resultsContent').hidden = true;
+    return;
+  }
+  errBox.textContent = '';
+
+  const tc = (state.hours * 60 * 60) / state.units;
+  const sumaTiempos = state.activities.reduce((acc, a) => acc + a.time, 0);
+  const estacionesMinTeoricas = Math.ceil((sumaTiempos / tc) - 1e-9);
+
+  const pred = mapaPredecesores();
+  const estaciones = balancearLinea(state.activities, pred, tc);
+  const numEstacionesReal = estaciones.length;
+  const eficiencia = (sumaTiempos / (numEstacionesReal * tc)) * 100;
+
+  const resultado = {
+    tc, sumaTiempos, estacionesMinTeoricas, estaciones, numEstacionesReal, eficiencia,
+    hayDesbordeEnAlgunaEstacion: estaciones.some(e => e.time > tc + 1e-9)
+  };
+
+  renderResultados(resultado);
+  actualizarGuiaPasos(4);
+}
+
+// Algoritmo de balanceo: Regla del candidato con mayor tiempo (Largest Candidate Rule),
+// respetando estrictamente las relaciones de precedencia.
+function balancearLinea(activities, predMap, tc){
+  const asignadas = new Set();
+  const estaciones = [{ activities: [], time: 0 }];
+  const total = activities.length;
+  let guardaSeguridad = 0;
+
+  while (asignadas.size < total){
+    guardaSeguridad++;
+    if (guardaSeguridad > total * total + 50) break; // protección ante datos inconsistentes
+
+    // Actividades elegibles: no asignadas y con todos sus predecesores ya asignados.
+    const candidatas = activities
+      .filter(a => !asignadas.has(a.id) && predMap[a.id].every(p => asignadas.has(p)))
+      .sort((a, b) => b.time - a.time); // mayor tiempo primero
+
+    const estacionActual = estaciones[estaciones.length - 1];
+
+    // Busca la primera candidata (de mayor a menor tiempo) que quepa en la estación actual.
+    const queCabe = candidatas.find(c => estacionActual.time + c.time <= tc + 1e-9);
+
+    if (queCabe){
+      estacionActual.activities.push(queCabe);
+      estacionActual.time += queCabe.time;
+      asignadas.add(queCabe.id);
+    } else if (candidatas.length > 0 && estacionActual.activities.length === 0){
+      // Ninguna candidata cabe ni siquiera en una estación vacía (su tiempo supera tc):
+      // se asigna igualmente para no bloquear el proceso, marcando la estación como sobrecargada.
+      const mayor = candidatas[0];
+      estacionActual.activities.push(mayor);
+      estacionActual.time += mayor.time;
+      asignadas.add(mayor.id);
+    } else {
+      // La estación actual ya tiene actividades pero ninguna candidata cabe: abrir nueva estación.
+      estaciones.push({ activities: [], time: 0 });
+    }
+  }
+
+  return estaciones;
+}
+
+/* ----------------------------- 8. RENDER DE RESULTADOS ----------------------------- */
+
+function renderResultados(res){
+  byId('emptyState').hidden = true;
+  byId('resultsContent').hidden = false;
+
+  byId('resTC').textContent = `${fmt(res.tc)} s`;
+  byId('resSuma').textContent = `${fmt(res.sumaTiempos)} s`;
+  byId('resEstaciones').textContent = res.estacionesMinTeoricas;
+  byId('resEficiencia').textContent = `${fmt(res.eficiencia)} %`;
+
+  renderTablaEstaciones(res);
+  renderTablaET(res);
+  renderGrafo();
+  renderProcedimiento(res);
+
+  byId('resultsContent').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderTablaEstaciones(res){
+  const tbody = document.querySelector('#tablaEstaciones tbody');
+  tbody.innerHTML = '';
+  res.estaciones.forEach((e, idx) => {
+    const holgura = res.tc - e.time;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="activity-badge">E${idx + 1}</span></td>
+      <td>${e.activities.map(a => a.id).join(', ')}</td>
+      <td>${fmt(e.time)}</td>
+      <td>${holgura < 0 ? `<strong style="color:#C0392B">${fmt(holgura)} (excede tc)</strong>` : fmt(holgura)}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+}
+
+function renderTablaET(res){
+  const tbody = document.querySelector('#tablaET tbody');
+  tbody.innerHTML = '';
+  res.estaciones.forEach((e, idx) => {
+    const holgura = res.tc - e.time;
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>E${idx + 1}</td><td>${fmtInt(holgura)}</td>`;
+    tbody.appendChild(tr);
+  });
+}
+
+/* ---------- Grafo de precedencias (SVG generado dinámicamente) ---------- */
+
+function renderGrafo(){
+  const wrap = byId('graphWrap');
+  const todosColocados = state.activities.length > 0 &&
+    state.activities.every(a => !!state.diagramPositions[a.id]);
+
+  const radio = 30;
+  let width, height, pos = {};
+
+  if (todosColocados){
+    // Reutiliza tal cual el acomodo manual que hizo el usuario en el diagrama interactivo.
+    width = 900; height = 420;
+    state.activities.forEach(act => {
+      const f = state.diagramPositions[act.id];
+      pos[act.id] = { cx: f.xFrac * width, cy: f.yFrac * height };
+    });
+  } else {
+    // Si el usuario no colocó todas las actividades manualmente, se arma un acomodo automático.
+    const { level } = ordenTopologico();
+    const niveles = {};
+    state.activities.forEach(a => {
+      const lv = level[a.id] ?? 0;
+      if (!niveles[lv]) niveles[lv] = [];
+      niveles[lv].push(a);
+    });
+    const numNiveles = Object.keys(niveles).length;
+    const maxPorNivel = Math.max(...Object.values(niveles).map(arr => arr.length));
+    const colWidth = 140, rowHeight = 90, marginX = 60, marginY = 60;
+    width = marginX * 2 + (numNiveles - 1) * colWidth + radio * 2;
+    height = marginY * 2 + (maxPorNivel - 1) * rowHeight + radio * 2;
+
+    Object.keys(niveles).sort((a, b) => a - b).forEach((lv) => {
+      const acts = niveles[lv];
+      const totalAltura = (acts.length - 1) * rowHeight;
+      const offsetY = (height - totalAltura) / 2;
+      acts.forEach((act, i) => {
+        pos[act.id] = { cx: marginX + radio + lv * colWidth, cy: offsetY + i * rowHeight };
+      });
+    });
+  }
+
+  let edgesSvg = '';
+  state.relations.forEach(r => {
+    const p1 = pos[r.from], p2 = pos[r.to];
+    if (!p1 || !p2) return;
+    const x1 = p1.cx + radio, y1 = p1.cy;
+    const x2 = p2.cx - radio, y2 = p2.cy;
+    const midX = (x1 + x2) / 2;
+    edgesSvg += `<path class="edge-path" marker-end="url(#arrowHead)" d="M ${x1} ${y1} C ${midX} ${y1}, ${midX} ${y2}, ${x2} ${y2}" />`;
+  });
+
+  let nodesSvg = '';
+  state.activities.forEach(act => {
+    const p = pos[act.id];
+    if (!p) return;
+    nodesSvg += `
+      <g>
+        <circle class="node-circle" cx="${p.cx}" cy="${p.cy}" r="${radio}"></circle>
+        <text class="node-text-name" x="${p.cx}" y="${p.cy - 2}" text-anchor="middle" font-size="15">${act.id}</text>
+        <text class="node-text-time" x="${p.cx}" y="${p.cy + 14}" text-anchor="middle">${fmt(act.time)}s</text>
+      </g>`;
+  });
+
+  const svg = `
+    <svg viewBox="0 0 ${width} ${height}" width="${width}" height="${height}" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arrowHead" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+          <path d="M0,0 L0,6 L7,3 z" fill="#2E86AB"></path>
+        </marker>
+      </defs>
+      ${edgesSvg}
+      ${nodesSvg}
+    </svg>`;
+
+  wrap.innerHTML = svg;
+}
+
+/* ---------- Procedimiento paso a paso ---------- */
+
+function renderProcedimiento(res){
+  const cont = byId('procedureContent');
+  let html = '';
+
+  html += `
+    <div class="step">
+      <h4>Paso 1 — Tiempo de ciclo</h4>
+      <p>Fórmula: <span class="formula">tc = (Horas × 60 × 60) / Unidades</span></p>
+      <p>Sustitución: tc = (${state.hours} × 60 × 60) / ${state.units}</p>
+      <p><strong>tc = ${fmt(res.tc)} segundos por unidad.</strong></p>
+    </div>`;
+
+  const detalleSuma = state.activities.map(a => `${a.id} = ${fmt(a.time)}s`).join(' + ');
+  html += `
+    <div class="step">
+      <h4>Paso 2 — Suma total de tiempos</h4>
+      <p>Se suman los tiempos de todas las actividades:</p>
+      <p class="formula">${detalleSuma} = ${fmt(res.sumaTiempos)} s</p>
+    </div>`;
+
+  html += `
+    <div class="step">
+      <h4>Paso 3 — Número mínimo de estaciones</h4>
+      <p>Fórmula: <span class="formula">N = Tiempo total / Tiempo de ciclo</span></p>
+      <p>Sustitución: N = ${fmt(res.sumaTiempos)} / ${fmt(res.tc)} = ${fmt(res.sumaTiempos / res.tc)}</p>
+      <p><strong>Redondeando hacia arriba: N = ${res.estacionesMinTeoricas} estaciones.</strong></p>
+    </div>`;
+
+  let asignacionHtml = `
+    <div class="step">
+      <h4>Paso 4 — Asignación de actividades (regla del candidato con mayor tiempo)</h4>
+      <p>Se asignan las actividades a cada estación respetando la precedencia, priorizando siempre
+      la actividad disponible de mayor tiempo que quepa en el tiempo de ciclo restante.</p>`;
+  res.estaciones.forEach((e, idx) => {
+    const holgura = res.tc - e.time;
+    // Narrativa de resta en cadena, igual que en una resolución manual:
+    // "A = tc - tiempoA = restante", "B = restante - tiempoB = restante", ...
+    let restante = res.tc;
+    const lineas = e.activities.map(act => {
+      const nuevoRestante = restante - act.time;
+      const linea = `${act.id} = ${fmt(restante)} − ${fmt(act.time)} = ${fmt(nuevoRestante)}`;
+      restante = nuevoRestante;
+      return linea;
+    });
+    asignacionHtml += `
+      <div class="station-block">
+        <strong>${ordinalES(idx + 1)} Estación:</strong><br>
+        ${lineas.join('<br>')}
+        <br><em>Tiempo usado = ${fmt(e.time)} s &nbsp;|&nbsp; Holgura = ${fmt(holgura)} s</em>
+      </div>`;
+  });
+  asignacionHtml += `</div>`;
+  html += asignacionHtml;
+
+  html += `
+    <div class="step">
+      <h4>Paso 5 — Eficiencia de la línea balanceada</h4>
+      <p>Fórmula: <span class="formula">Eficiencia = (Tiempo total / (N° estaciones × tc)) × 100</span></p>
+      <p>Sustitución: Eficiencia = (${fmt(res.sumaTiempos)} / (${res.numEstacionesReal} × ${fmt(res.tc)})) × 100</p>
+      <p><strong>Eficiencia = ${fmt(res.eficiencia)} %</strong></p>
+      ${res.numEstacionesReal > res.estacionesMinTeoricas
+        ? `<p style="color:#C8720B">Nota: por las restricciones de precedencia, el balanceo real requirió ${res.numEstacionesReal} estaciones en lugar de las ${res.estacionesMinTeoricas} teóricas mínimas.</p>`
+        : ''}
+      ${res.hayDesbordeEnAlgunaEstacion
+        ? `<p style="color:#C0392B">Atención: al menos una actividad individual supera el tiempo de ciclo, por lo que esa estación excede tc.</p>`
+        : ''}
+    </div>`;
+
+  cont.innerHTML = html;
+}
+
+/* ----------------------------- 9. EXPORTACIÓN ----------------------------- */
+
+function imprimir(){
+  window.print();
+}
+
+// Devuelve el CSS necesario para la exportación leyendo directamente el texto fuente del <style>
+// incrustado en el documento (evita el bloqueo de los navegadores al leer cssRules de hojas
+// de estilo externas o abiertas desde archivo local).
+function obtenerCSSCompleto(){
+  return Array.from(document.querySelectorAll('style')).map(s => s.textContent).join('\n');
+}
+
+function exportarComoImagen(){
+  const target = byId('resultsContent');
+  if (target.hidden){
+    alert('Primero calcula el balanceo de línea para poder exportar los resultados.');
+    return;
+  }
+  const width = target.scrollWidth;
+  const height = target.scrollHeight;
+  const cssText = obtenerCSSCompleto();
+
+  // El contenido debe ser XML válido para poder incrustarse en <foreignObject>:
+  // las etiquetas vacías de HTML5 (input, br, etc.) deben autocerrarse.
+  const htmlContent = target.outerHTML
+    .replace(/\n/g, ' ')
+    .replace(/<(input|br|hr|img|meta)([^>]*?)(?<!\/)>/gi, '<$1$2/>')
+    .replace(/&(?!(amp|lt|gt|quot|apos|#\d+|#x[0-9a-fA-F]+);)/g, '&amp;');
+  const svgString = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}">
+      <foreignObject width="100%" height="100%">
+        <div xmlns="http://www.w3.org/1999/xhtml" style="background:#F5F9FC;padding:20px;font-family:Inter,sans-serif;">
+          <style>${cssText}</style>
+          ${htmlContent}
+        </div>
+      </foreignObject>
+    </svg>`;
+
+  // Nota técnica: se genera una imagen SVG autocontenida (con sus estilos incrustados) en
+  // lugar de rasterizar a PNG mediante <canvas>. Los navegadores marcan como "tainted" (contaminado)
+  // cualquier canvas donde se dibuje una imagen SVG que incluya <foreignObject> con HTML, incluso
+  // siendo contenido propio del mismo documento, lo que impide exportar un PNG sin usar una librería
+  // externa (p. ej. html2canvas). El archivo .svg resultante es una imagen real, se abre en
+  // cualquier navegador o visor de imágenes, y conserva el diseño de forma nítida y editable.
+  const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(svgBlob);
+  const link = document.createElement('a');
+  link.download = 'balanceo_linea.svg';
+  link.href = url;
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 2000);
+}
+
+function exportarComoPDF(){
+  if (byId('resultsContent').hidden){
+    alert('Primero calcula el balanceo de línea para poder exportar los resultados.');
+    return;
+  }
+  window.print();
+}
+
+/* ----------------------------- 10. RESET Y EVENTOS ----------------------------- */
+
+function limpiarDatos(){
+  if (!confirm('¿Seguro que deseas borrar todos los datos ingresados?')) return;
+  state.units = null;
+  state.hours = null;
+  state.numActivities = 0;
+  state.activities = [];
+  state.relations = [];
+  state.diagramPositions = {};
+  state.dragState = null;
+
+  byId('inpUnidades').value = '';
+  byId('inpHoras').value = '';
+  byId('inpActividades').value = '';
+  byId('tcPreview').textContent = '';
+  byId('errorMsg').textContent = '';
+
+  byId('cardActividades').hidden = true;
+  byId('cardDiagrama').hidden = true;
+  byId('cardCalcular').hidden = true;
+
+  byId('resultsContent').hidden = true;
+  actualizarGuiaPasos(1);
+}
+
+function nuevoEjercicio(){
+  limpiarDatos();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+// ---- Enlace de eventos al cargar la página ----
+document.addEventListener('DOMContentLoaded', () => {
+  actualizarGuiaPasos(1);
+  byId('btnGenerarTabla').addEventListener('click', generarTablaActividades);
+  byId('btnCalcular').addEventListener('click', calcular);
+
+  byId('btnAutoAcomodar').addEventListener('click', autoAcomodarDiagrama);
+  byId('btnReiniciarDiagrama').addEventListener('click', reiniciarDiagrama);
+
+  byId('btnNuevo').addEventListener('click', nuevoEjercicio);
+  byId('btnExportPdf').addEventListener('click', exportarComoPDF);
+});
+
+</script>
+</body>
+</html>
